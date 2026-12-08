@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "medallion"
+version = "0.1.0"
+description = "Medallion-architecture ETL toolkit for Databricks/Spark: Bronze/Silver/Gold with pluggable quality gates and quarantine."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "Atharva Gokhare" }]
+# Runtime deps are optional on purpose: on Databricks, Spark + Delta are
+# pre-installed in the workspace. Install [spark] for local dev.
+dependencies = []
+
+[project.optional-dependencies]
+spark = [
+    "pyspark>=3.4,<4.0",
+    "delta>=0.6,<4.0",
+]
+test = ["pytest>=7.0"]
+
+# Local dev install:  pip install -e ".[test]"    (add [spark] for the full local stack)
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+# Makes `python -m pytest` work from the repo root without installing:
+# pytest puts `src` on sys.path, so `import medallion` resolves.
+pythonpath = ["src"]
+testpaths = ["tests"]

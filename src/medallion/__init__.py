@@ -8,8 +8,8 @@ See README.md for the full quickstart.
 
 from .config import LakehouseConfig
 from .ingest import load_bronze
-from .transform import build_silver, build_gold
-from .quality import QualityGate, Quarantined
+from .quality import QualityGate
+from .transform import build_gold, build_silver
 
 __all__ = [
     "LakehouseConfig",
@@ -17,5 +17,4 @@ __all__ = [
     "build_silver",
     "build_gold",
     "QualityGate",
-    "Quarantined",
 ]

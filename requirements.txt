@@ -1,7 +1,0 @@
-# Core: pure-Python parts (quality gate, config) only need the stdlib.
-# Spark deps are needed for the Bronze/Silver/Gold layer in local dev.
-# In a Databricks workspace these are pre-installed — the template degrades
-# to parquet writes when Delta is unavailable.
-pyspark>=3.4,<4.0 ; python_version >= "3.8"
-delta-spark ; python_version >= "3.8"   # optional; bundled on Databricks
-pytest>=7.0

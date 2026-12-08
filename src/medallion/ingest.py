@@ -13,14 +13,17 @@ from datetime import datetime, timezone
 def _delta_write(df, table: str, mode: str) -> None:
     """Write via Delta when available; fall back to parquet otherwise.
 
-    Databricks workspaces always have Delta, so the fallback only fires
-    in local dev with plain PySpark.
+    Databricks workspaces always have Delta. The fallback only fires in
+    local dev with plain PySpark. The failure check looks at the message,
+    not the exception type — Spark raises many different error classes for
+    a missing format, so a `except Exception` + message match is the
+    portable pattern.
     """
     try:
         df.write.format("delta").mode(mode).saveAsTable(table)
         return
-    except (Exception,) as e:  # noqa: F841 - Spark errors are many types
-        if "delta" in str(e).lower() or "DataSource" in str(e).__class__.__name__:
+    except Exception as e:
+        if "delta" in str(e).lower():
             df.write.format("parquet").mode(mode).saveAsTable(table)
         else:
             raise

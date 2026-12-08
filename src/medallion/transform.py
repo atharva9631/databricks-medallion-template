@@ -28,11 +28,15 @@ def build_silver(spark, cfg, table: str = "raw") -> dict[str, str]:
     else:
         clean, dirty = bronze, None
 
-    # Last-write-wins de-dupe: keep the row with the latest _loaded_at per key.
-    from pyspark.sql.functions import row_number
+    # Last-write-wins de-dupe: keep the row with the LATEST _loaded_at per key.
+    # ORDER BY DESC so row_number() = 1 is the newest batch; two batches landing
+    # at the same timestamp are broken by the source path for determinism.
+    from pyspark.sql.functions import row_number, desc
     from pyspark.sql.window import Window
 
-    window = Window.partitionBy(cfg.unique_key).orderBy("_loaded_at")
+    window = Window.partitionBy(cfg.unique_key).orderBy(
+        [desc("_loaded_at"), desc("_source")]
+    )
     clean = (
         clean.withColumn("_rn", row_number().over(window))
         .filter("_rn = 1")

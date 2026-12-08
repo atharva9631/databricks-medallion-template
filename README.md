@@ -27,7 +27,7 @@ Failing records land in a `*_quarantine` table so you can inspect **what** faile
 ## Quickstart (Databricks workspace)
 
 1. **Attach** this repo to a Databricks workspace (Workspace → Repositories → clone `https://github.com/atharva9631/databricks-medallion-template`).
-2. Create an empty Python library, name it `medallion`, and point it at the repo root (so `import medallion` works).
+2. Create an empty Python library and point it at `src/` (the package lives in `src/medallion`, the standard src layout — so `import medallion` resolves).
 3. In a notebook:
 
 ```python
@@ -52,9 +52,17 @@ That's a complete Bronze → Silver (quality-gated) → Gold run. Swap `source_c
 
 ## Run the tests locally
 
+The quality-gate tests are pure Python — no Spark, no Databricks. Two ways to run them:
+
 ```bash
-pip install -r requirements.txt
-python -m pytest tests/ -v
+# Option A: no install at all. pyproject.toml sets `pythonpath = ["src"]`
+# for pytest, so `import medallion` resolves straight from the checkout.
+pip install pytest
+python -m pytest -v
+
+# Option B: install the package the way CI would, including the test extra.
+pip install -e ".[test]"
+python -m pytest -v
 ```
 
 ## Design notes

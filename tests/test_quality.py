@@ -5,6 +5,8 @@ workspace. That's deliberate: gate logic is the safety net, so it must be
 verifiable cheaply, on CI, on a laptop, before any cluster is involved.
 """
 
+from __future__ import annotations
+
 from datetime import datetime, timedelta, timezone
 
 import pytest
